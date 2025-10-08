@@ -1,0 +1,23 @@
+version: '3'
+services:
+  erin:
+    image: mosswill/erin:latest
+    container_name: erin
+    ports:
+      - "443:443"
+    volumes:
+      - ./videos:/srv/videos:ro
+    environment:
+      PUBLIC_URL: "{{ erin_config.PUBLIC_URL }}"
+      AUTH_ENABLED: {{ erin_config.AUTH_ENABLED | lower }}
+      AUTH_SECRET: {{ erin_config.AUTH_SECRET }}
+      APP_TITLE: "{{ erin_config.APP_TITLE }}"
+      PROGRESS_BAR_POSITION: "{{ erin_config.PROGRESS_BAR_POSITION }}"
+      AUTOPLAY_ENABLED: {{ erin_config.AUTOPLAY_ENABLED | lower }}
+      IGNORE_HIDDEN_PATHS: {{ erin_config.IGNORE_HIDDEN_PATHS | lower }}
+      SCROLL_DIRECTION: "{{ erin_config.SCROLL_DIRECTION }}"
+      USE_CUSTOM_SKIN: {{ erin_config.USE_CUSTOM_SKIN | lower }}
+    restart: unless-stopped
+
+# Generate the AUTH_SECRET with: 
+# docker run caddy caddy hash-password --plaintext "your-password-here"

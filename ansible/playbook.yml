@@ -1,0 +1,94 @@
+---
+- name: Deploy Erin Video Feed Application
+  hosts: "{{ target_hosts | default('local') }}"
+  become: no
+  vars:
+    project_name: erin
+    project_dir: "{{ playbook_dir | dirname }}"
+    videos_dir: "{{ project_dir }}/videos"
+    docker_compose_file: "{{ project_dir }}/docker-compose.yml"
+    env_file: "{{ project_dir }}/.env"
+    
+    # Default environment variables
+    erin_config:
+      PUBLIC_URL: "https://localhost"
+      AUTH_ENABLED: true
+      AUTH_SECRET: "$$2a$$14$$sP9TkXWm/IDZQgfXhkkdAeZ15EzZET9h5qe5galAbfqt/.DOmOq02"
+      APP_TITLE: "Erin - Now playing: [VIDEO_TITLE]"
+      PROGRESS_BAR_POSITION: "bottom"
+      AUTOPLAY_ENABLED: false
+      IGNORE_HIDDEN_PATHS: true
+      SCROLL_DIRECTION: "vertical"
+      USE_CUSTOM_SKIN: false
+
+  tasks:
+    - name: Check if Docker is available
+      command: docker --version
+      register: docker_check
+      failed_when: false
+      changed_when: false
+
+    - name: Display Docker status
+      debug:
+        msg: "Docker is {{ 'available' if docker_check.rc == 0 else 'not available - please install Docker first' }}"
+
+    - name: Fail if Docker is not available
+      fail:
+        msg: "Docker is required but not found. Please install Docker first."
+      when: docker_check.rc != 0
+
+    - name: Create videos directory
+      file:
+        path: "{{ videos_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Generate environment file from template
+      template:
+        src: env.j2
+        dest: "{{ env_file }}"
+        mode: '0600'
+
+    - name: Copy docker-compose.yml
+      template:
+        src: docker-compose.yml.j2
+        dest: "{{ docker_compose_file }}"
+        mode: '0644'
+
+    - name: Pull latest Erin Docker image
+      command: docker pull mosswill/erin:latest
+      register: pull_result
+      changed_when: "'Downloaded newer image' in pull_result.stdout or 'Pulling from' in pull_result.stdout"
+
+    - name: Stop any running Erin containers
+      command: docker-compose down
+      args:
+        chdir: "{{ project_dir }}"
+      ignore_errors: yes
+
+    - name: Start Erin services with Docker Compose
+      command: docker-compose up -d
+      args:
+        chdir: "{{ project_dir }}"
+      register: compose_result
+
+    - name: Wait for Erin to be ready
+      wait_for:
+        port: 443
+        host: localhost
+        delay: 2
+        timeout: 30
+      ignore_errors: yes
+
+    - name: Display deployment status
+      debug:
+        msg: |
+          ========================================
+          Erin deployment completed!
+          ========================================
+          Access URL: {{ erin_config.PUBLIC_URL }}
+          Videos directory: {{ videos_dir }}
+          
+          To view logs: docker-compose logs -f
+          To stop: docker-compose down
+          ========================================
