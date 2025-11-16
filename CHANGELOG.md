@@ -1,3 +1,45 @@
+## [1.18.5](https://github.com/will-moss/erin/compare/v1.18.4...v1.18.5) (2025-10-01)
+
+
+### Bug Fixes
+
+* **encoding:** disabled cache entirely for now, and fixed the encoding on the lazyloading part ([74f40eb](https://github.com/will-moss/erin/commit/74f40eb6c945b55b07039ad39fbcfca2c327339a)), closes [#28](https://github.com/will-moss/erin/issues/28)
+
+## [1.18.4](https://github.com/will-moss/erin/compare/v1.18.3...v1.18.4) (2025-10-01)
+
+
+### Bug Fixes
+
+* **playlists:** updated the link/src encodings to match previous update and support # and @ in URL ([45061f1](https://github.com/will-moss/erin/commit/45061f122b428db8d6aa63f763978e54241f03da))
+
+## [1.18.3](https://github.com/will-moss/erin/compare/v1.18.2...v1.18.3) (2025-09-30)
+
+
+### Bug Fixes
+
+* **global:** enabled previously-forbidden characters in video filenames (# and @ + others) ([3a6cefb](https://github.com/will-moss/erin/commit/3a6cefb175eb6bc1e66c747d35e7ae0c8180acdc)), closes [#28](https://github.com/will-moss/erin/issues/28)
+
+## [1.18.2](https://github.com/will-moss/erin/compare/v1.18.1...v1.18.2) (2025-09-30)
+
+
+### Bug Fixes
+
+* **ui:** the mute/unmute button is now clickable (it wasn't before due to a CSS depth issue) ([58b2f54](https://github.com/will-moss/erin/commit/58b2f54d3a912db86db92a5ff2d63e15ef17bb4e)), closes [#27](https://github.com/will-moss/erin/issues/27)
+
+## [1.18.1](https://github.com/will-moss/erin/compare/v1.18.0...v1.18.1) (2025-09-17)
+
+
+### Bug Fixes
+
+* **share:** fixed the share link generated when tapping the share button ([1e89055](https://github.com/will-moss/erin/commit/1e89055491fa8b544d9cab0f5a0026df79ff863f))
+
+# [1.18.0](https://github.com/will-moss/erin/compare/v1.17.0...v1.18.0) (2025-09-17)
+
+
+### Features
+
+* **client:** added a Share feature to send a link to a specific clip ([aef415c](https://github.com/will-moss/erin/commit/aef415c0b2951d5275d31f2b0da4457ceed108dc)), closes [#19](https://github.com/will-moss/erin/issues/19)
+
 # [1.17.0](https://github.com/will-moss/erin/compare/v1.16.0...v1.17.0) (2025-07-31)
 
 

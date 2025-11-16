@@ -14,6 +14,7 @@ import BottomMetadata from "./components/BottomMetadata";
 import PlaylistsViewer from "./components/PlaylistsViewer";
 import PlaylistGallery from "./components/PlaylistGallery";
 import "./App.css";
+import SideControls from "./components/SideControls";
 
 const App = () => {
   // Misc - General niceties
@@ -65,6 +66,11 @@ const App = () => {
   };
   const _isVideo = (file) =>
     ["mp4", "ogg", "webm"].includes(file.name.toLowerCase().split(".").at(-1));
+  const _getShareFragment = (v) =>
+    v.url
+      .replace(window.PUBLIC_URL, "")
+      .split("?")[0]
+      .replace(v.filename, encodeURIComponent(v.filename));
   const _isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   const _toAuthenticatedUrl = (url) => `${url}?hash=${secureHash}`;
   const _veryFirsPageTitle = useMemo(() => document.title, []);
@@ -226,6 +232,20 @@ const App = () => {
     anchor.click();
 
     document.body.removeChild(anchor);
+  };
+
+  // Video side control - Share a link to the video
+  const share = async () => {
+    const videoMetadata = visibleVideos[currentVideoIndex];
+
+    const shareData = {
+      title: videoMetadata.title,
+      url: window.location.origin + "?play=" + _getShareFragment(videoMetadata),
+    };
+
+    try {
+      await navigator.share(shareData);
+    } catch {}
   };
 
   // Video control - Blacklist
@@ -453,9 +473,9 @@ const App = () => {
       }
 
       _videoFiles = Object.values(_videoFiles);
-      try {
-        _storeVideos(_videoFiles);
-      } catch (_) {}
+      // try {
+      //   _storeVideos(_videoFiles);
+      // } catch (_) {}
 
       // Record all videos for later use
       setAllVideos(_videoFiles);
@@ -481,14 +501,21 @@ const App = () => {
         setActivePlaylistForGallery({ name: currentPlaylist, videos: _videoFiles });
       }
 
-      // If any video is provided in the URL, make sure that it appears first
+      // If any video is provided in the URL, make sure that it appears first ( = "share" feature )
       const query = new URLSearchParams(window.location.search);
       let currentVideoFromURL = null;
       if (query.has("play")) {
-        currentVideoFromURL = _videoFiles.find((v) => v.filename === query.get("play"));
+        const suppliedFragment = query.get("play");
+
+        if (!currentPlaylist)
+          currentVideoFromURL = _videoFiles.find((v) => _getShareFragment(v) === suppliedFragment);
+        else
+          currentVideoFromURL = _videoFiles.find(
+            (v) => encodeURIComponent(v.filename) === suppliedFragment
+          );
 
         if (currentVideoFromURL)
-          _videoFiles = _videoFiles.filter((v) => v.filename !== query.get("play"));
+          _videoFiles = _videoFiles.filter((v) => v.url !== currentVideoFromURL.url);
       }
 
       setVideos((freshVideos) => {
@@ -501,7 +528,7 @@ const App = () => {
             ? [
                 currentVideoFromURL,
                 ..._shuffleArray([
-                  ...freshVideos,
+                  ...freshVideos.filter((f) => f.url !== currentVideoFromURL.url),
                   ..._videoFiles.filter((f) => !freshVideos.some((v) => v.url === f.url)),
                 ]),
               ]
@@ -567,7 +594,7 @@ const App = () => {
 
     _updatePageTitle();
 
-    if (_hasStoredVideos()) setHasCache(true);
+    // if (_hasStoredVideos()) setHasCache(true);
 
     if (!window.USE_SECRET) {
       setAutoconnect(true);
@@ -715,6 +742,7 @@ const App = () => {
                   onOpenPlaylistsViewer={openPlaylistsViewer}
                   onTogglePlayPause={togglePlayPause}
                 />
+                <SideControls onShare={share} />
                 <BlacklistManager
                   visible={blacklistOpen}
                   videos={_getBlacklist()}

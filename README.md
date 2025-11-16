@@ -26,6 +26,7 @@ Erin has all these features implemented :
 - Autoplay your feed without even swiping
 - Seek forward and backward using your keyboard, or using double taps
 - Enter / Exit fullscreen using a double tap in the center
+- Share any clip with a direct link
 - Show video and playlist metadata using TikTok's UI\*\*\*
 - Simple lazy-loading mechanism for your videos
 - Automatic clip naming based on file name
@@ -192,9 +193,6 @@ Here's a few examples to help you name your files :
 - `Vegas-trip__Clip-1.mp4` becomes `Vegas trip - Clip 1`
 - `Spanish-language__Lesson-1.mp4` becomes `Spanish language - Lesson 1`
 - `Spiderman-1.ogg` becomes `Spiderman 1`
-
-Finally, please refrain from using the `#` symbol in your filenames, as
-it is a browser anchor, and it will prevent Erin from playing your files.
 
 #### In what order will my files appear in the feed?
 
