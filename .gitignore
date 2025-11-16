@@ -21,3 +21,7 @@ tmp
 dev
 *.dev.*
 .warn
+
+# Video files
+
+videos/*
